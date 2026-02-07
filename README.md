@@ -1,178 +1,121 @@
-<div align="center">
+# Scratchpad Continual Learning System (SCLS)
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="/docs/exo-logo-black-bg.jpg">
-  <img alt="exo logo" src="/docs/exo-logo-transparent.png" width="50%" height="50%">
-</picture>
+**Make the system remember what it got wrong.**
 
-exo: Run your own AI cluster at home with everyday devices. Maintained by [exo labs](https://x.com/exolabs_).
+SCLS is a persistent, file-based continual learning framework for AI-assisted workflows. All learning is explicit, human-readable, and stored in versioned markdown files. No hidden memory. No magic. Just structured logs that compound over time.
 
+## What This Is
 
-<h3>
+A reusable framework that allows an AI assistant to improve across sessions by:
 
-[Discord](https://discord.gg/EUnjGpsmWw) | [Telegram](https://t.me/+Kh-KqHTzFYg3MGNk) | [X](https://x.com/exolabs_)
+- Logging mistakes and the rules that prevent them from recurring.
+- Recording user preferences so they never need to be repeated.
+- Capturing decisions with rationale so context is never lost.
+- Reviewing past failures before repeating work.
+- Maintaining a session-by-session worklog for continuity.
 
-</h3>
+## What This Is Not
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/exo-explore/exo)](https://github.com/exo-explore/exo/stargazers)
-[![Tests](https://dl.circleci.com/status-badge/img/circleci/TrkofJDoGzdQAeL6yVHKsg/4i5hJuafuwZYZQxbRAWS71/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/TrkofJDoGzdQAeL6yVHKsg/4i5hJuafuwZYZQxbRAWS71/tree/main)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+- Not a RAG system.
+- Not an embedding store.
+- Not autocomplete improvement.
+- Not dependent on any external service.
 
-</div>
+It is a disciplined note-taking system that an AI reads at the start of every session and updates at the end.
 
----
+## Start Here
 
-Forget expensive NVIDIA GPUs, unify your existing devices into one powerful GPU: iPhone, iPad, Android, Mac, Linux, pretty much any device!
+### 1. Understand the Session Loop
 
-<div align="center">
-  <h2>Update: Exo Supports Llama 3.1</h2>
-  <p>Run 8B, 70B and 405B parameter Llama 3.1 models on your own devices</p>
-  <p><a href="https://github.com/exo-explore/exo/blob/main/exo/inference/mlx/models/llama.py">See the code</a></p>
-</div>
+Every session follows this pattern:
 
-## Get Involved
+**Pre-flight (start of session)**
+1. Read `memory/00_INDEX.md` for current operating rules.
+2. Read `memory/01_PREFERENCES.md` for user style and format rules.
+3. Read latest entries in `memory/02_MISTAKES.md` and `memory/04_WORKLOG.md`.
+4. Produce a short session plan using `templates/SESSION_TEMPLATE.md`.
 
-exo is **experimental** software. Expect bugs early on. Create issues so they can be fixed. The [exo labs](https://x.com/exolabs_) team will strive to resolve issues quickly.
+**Execution**
+- Work in small increments.
+- If an error pattern appears, log it immediately.
+- If the user corrects something, log it immediately.
 
-We also welcome contributions from the community. We have a list of bounties in [this sheet](https://docs.google.com/spreadsheets/d/1cTCpTIp48UnnIvHeLEUNg1iMy_Q6lRybgECSFCoVJpE/edit?usp=sharing).
+**Post-flight (end of session)**
+1. Update `memory/04_WORKLOG.md` with what happened.
+2. Log mistakes and prevention rules in `memory/02_MISTAKES.md`.
+3. Update `memory/03_DECISIONS.md` if any decisions were made.
+4. Record next steps so the next session starts cleanly.
 
-## Features
+### 2. Review the Memory Files
 
-### Wide Model Support
+| File | Purpose |
+|------|---------|
+| `memory/00_INDEX.md` | Entry point. Current operating rules. Links to all memory. |
+| `memory/01_PREFERENCES.md` | User preferences, formatting rules, style constraints. |
+| `memory/02_MISTAKES.md` | Running log of mistakes with prevention rules. |
+| `memory/03_DECISIONS.md` | Architectural and workflow decisions with rationale. |
+| `memory/04_WORKLOG.md` | Session-by-session log of work. |
+| `memory/05_CHECKLIST.md` | Pre-flight and post-flight checklists. |
+| `memory/06_TESTS_AND_GUARDS.md` | Guardrails, sanity checks, tripwires. |
 
-exo supports LLaMA ([MLX](exo/inference/mlx/models/llama.py) and [tinygrad](exo/inference/tinygrad/models/llama.py)) and other popular models.
+### 3. Use the Templates
 
-### Dynamic Model Partitioning
+| Template | Purpose |
+|----------|---------|
+| `templates/SESSION_TEMPLATE.md` | Plan each session before starting. |
+| `templates/POSTMORTEM_TEMPLATE.md` | Analyze what broke and why. |
+| `templates/USER_PREFERENCE_CAPTURE.md` | Log new preferences when user corrects behavior. |
 
-exo [optimally splits up models](exo/topology/ring_memory_weighted_partitioning_strategy.py) based on the current network topology and device resources available. This enables you to run larger models than you would be able to on any single device.
+### 4. Use the CLI Tool
 
-### Automatic Device Discovery
+```bash
+# Add a worklog entry
+python tools/update_memory.py worklog --message "Implemented SCLS directory structure"
 
-exo will [automatically discover](https://github.com/exo-explore/exo/blob/945f90f676182a751d2ad7bcf20987ab7fe0181e/exo/orchestration/standard_node.py#L154) other devices using the best method available. Zero manual configuration.
+# Log a mistake
+python tools/update_memory.py mistake --context "File creation" --mistake "Overwrote existing file" --fix "Check for existing files first" --prevention "Always check if file exists before writing"
 
-### ChatGPT-compatible API
+# Record a decision
+python tools/update_memory.py decision --decision "Use markdown for all memory" --alternatives "JSON, YAML, SQLite" --reason "Human readable, version control friendly, zero dependencies"
 
-exo provides a [ChatGPT-compatible API](exo/api/chatgpt_api.py) for running models. It's a [one-line change](examples/chatgpt_api.py) in your application to run models on your own hardware using exo.
-
-### Device Equality
-
-Unlike other distributed inference frameworks, exo does not use a master-worker architecture. Instead, exo devices [connect p2p](https://github.com/exo-explore/exo/blob/945f90f676182a751d2ad7bcf20987ab7fe0181e/exo/orchestration/standard_node.py#L161). As long as a device is connected somewhere in the network, it can be used to run models.
-
-Exo supports different [partitioning strategies](exo/topology/partitioning_strategy.py) to split up a model across devices. The default partitioning strategy is [ring memory weighted partitioning](exo/topology/ring_memory_weighted_partitioning_strategy.py). This runs an inference in a ring where each device runs a number of model layers proportional to the memory of the device.
-
-<p>
-    <picture>
-        <img alt="ring topology" src="docs/ring-topology.png" width="30%" height="30%">
-    </picture>
-</p>
-
-
-## Installation
-
-The current recommended way to install exo is from source.
-
-### Prerequisites
-
-- Python>=3.12.0 is required because of [issues with asyncio](https://github.com/exo-explore/exo/issues/5) in previous versions.
-
-### From source
-
-
-```sh
-git clone https://github.com/exo-explore/exo.git
-cd exo
-pip install .
-# alternatively, with venv
-source install.sh
+# Add a preference
+python tools/update_memory.py preference --key "No em dashes" --value "Use periods or line breaks instead of em dashes" --example "Wrong: 'this -- that'. Right: 'this. that.'"
 ```
 
+## Adopting SCLS in Another Repo
 
-### Troubleshooting
+1. Copy the `memory/`, `templates/`, and `tools/` directories into your repo.
+2. Copy `SESSION_START.md` to your repo root.
+3. At the start of each AI session, instruct the assistant to read `SESSION_START.md` first.
+4. The system is self-documenting. Read the memory files to understand what has been learned.
+5. All files are markdown. No dependencies beyond Python standard library for the CLI tool.
 
-- If running on Mac, MLX has an [install guide](https://ml-explore.github.io/mlx/build/html/install.html) with troubleshooting steps.
+## Directory Structure
 
-## Documentation
-
-### Example Usage on Multiple MacOS Devices
-
-#### Device 1:
-
-```sh
-python3 main.py
+```
+/
+  README.md                              # This file
+  SESSION_START.md                       # Pre-flight checklist and memory links
+  memory/
+    00_INDEX.md                          # Entry point to all memory
+    01_PREFERENCES.md                    # User preferences and style rules
+    02_MISTAKES.md                       # Mistake log with prevention rules
+    03_DECISIONS.md                      # Decision log with rationale
+    04_WORKLOG.md                        # Session-by-session work log
+    05_CHECKLIST.md                      # Pre-flight and post-flight checklists
+    06_TESTS_AND_GUARDS.md              # Guardrails and validation rules
+  templates/
+    SESSION_TEMPLATE.md                  # Session planning template
+    POSTMORTEM_TEMPLATE.md              # Failure analysis template
+    USER_PREFERENCE_CAPTURE.md          # Preference capture template
+  tools/
+    update_memory.py                     # CLI tool for updating memory files
 ```
 
-#### Device 2:
-```sh
-python3 main.py
-```
+## Principles
 
-That's it! No configuration required - exo will automatically discover the other device(s).
-
-The native way to access models running on exo is using the exo library with peer handles. See how in [this example for Llama 3](examples/llama3_distributed.py).
-
-exo starts a ChatGPT-like WebUI (powered by [tinygrad tinychat](https://github.com/tinygrad/tinygrad/tree/master/examples/tinychat)) on http://localhost:8000
-
-For developers, exo also starts a ChatGPT-compatible API endpoint on http://localhost:8000/v1/chat/completions. Example with curls:
-
-```sh
-curl http://localhost:8000/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-     "model": "llama-3.1-8b",
-     "messages": [{"role": "user", "content": "What is the meaning of exo?"}],
-     "temperature": 0.7
-   }'
-```
-
-```sh
-curl http://localhost:8000/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-     "model": "llava-1.5-7b-hf",
-     "messages": [
-      {
-        "role": "user",
-        "content": [
-          {
-            "type": "text",
-            "text": "What are these?"
-          },
-          {
-            "type": "image_url",
-            "image_url": {
-              "url": "http://images.cocodataset.org/val2017/000000039769.jpg"
-            }
-          }
-        ]
-      }
-    ],
-     "temperature": 0.0
-   }'
-```
-
-## Debugging
-
-Enable debug logs with the DEBUG environment variable (0-9).
-
-```sh
-DEBUG=9 python3 main.py
-```
-
-## Known Issues
-
-- 🚧 As the library is evolving so quickly, the iOS implementation has fallen behind Python. We have decided for now not to put out the buggy iOS version and receive a bunch of GitHub issues for outdated code. We are working on solving this properly and will make an announcement when it's ready. If you would like access to the iOS implementation now, please email alex@exolabs.net with your GitHub username explaining your use-case and you will be granted access on GitHub.
-
-## Inference Engines
-
-exo supports the following inference engines:
-
-- ✅ [MLX](exo/inference/mlx/sharded_inference_engine.py)
-- ✅ [tinygrad](exo/inference/tinygrad/inference.py)
-- 🚧 [llama.cpp](TODO)
-
-## Networking Modules
-
-- ✅ [GRPC](exo/networking/grpc)
-- 🚧 [Radio](TODO)
-- 🚧 [Bluetooth](TODO)
-
+1. All learning is written to disk. If it is not in a file, it does not exist.
+2. Human-readable. Anyone can open these files and understand the system state.
+3. Version controlled. Git tracks all changes to memory over time.
+4. Compounding. Each session builds on all previous sessions.
+5. No dependencies. Markdown files and Python standard library only.
