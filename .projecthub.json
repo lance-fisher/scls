@@ -1,0 +1,10 @@
+{
+  "name": "SCLS (Scratchpad Continual Learning)",
+  "description": "Persistent, file-based continual learning system. Logs mistakes, preferences, decisions, and session history in versioned markdown. Makes AI workflows improve over time.",
+  "status": "active",
+  "platform": ["PC"],
+  "tags": ["PC"],
+  "category": "active",
+  "repo": "lance-fisher/exo",
+  "branch": "claude/init-scls-uOi0s"
+}
