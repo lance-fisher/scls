@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat memory/00_INDEX.md memory/01_PREFERENCES.md memory/04_WORKLOG.md memory/02_MISTAKES.md memory/06_TESTS_AND_GUARDS.md 2>/dev/null || echo 'SCLS memory files not found. Run from repo root.'"
+          }
+        ]
+      }
+    ]
+  }
+}

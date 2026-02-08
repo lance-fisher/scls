@@ -1,7 +1,7 @@
 @echo off
 REM SCLS Full Setup Script for Windows
 REM Download this file to D:\ProjectsHome\ and double-click it.
-REM It handles everything: clone, branch, ProjectHub registration, hooks.
+REM It handles everything: clone, branch, ProjectHub, hooks, dashboard, desktop shortcuts.
 
 echo ============================================================
 echo  SCLS Full Setup
@@ -11,6 +11,7 @@ echo.
 set "BASE_DIR=D:\ProjectsHome"
 set "REPO_DIR=%BASE_DIR%\exo"
 set "HUB_DIR=%BASE_DIR%\project-hub"
+set "DESKTOP=%USERPROFILE%\Desktop"
 
 REM Step 0: Ensure base directory exists
 if not exist "%BASE_DIR%" (
@@ -44,8 +45,7 @@ if exist "%HUB_DIR%" (
     python "%REPO_DIR%\tools\add_scls_to_projecthub.py"
 ) else (
     echo ProjectHub directory not found at %HUB_DIR%.
-    echo Trying Scan-compatible approach...
-    echo .projecthub.json is already in the repo root.
+    echo .projecthub.json is in the repo root for Scan detection.
     echo Open ProjectHub and click Scan to detect SCLS.
 )
 
@@ -63,11 +63,22 @@ echo python "$(git rev-parse --show-toplevel)/tools/add_scls_to_projecthub.py" 2
 
 echo Hook installed: .git/hooks/post-merge
 
-REM Step 4: Copy desktop shortcut
+REM Step 4: Create desktop shortcuts
 echo.
-echo --- Creating desktop shortcut ---
-set "DESKTOP=%USERPROFILE%\Desktop"
+echo --- Creating desktop shortcuts ---
 
+REM Dashboard shortcut
+(
+echo @echo off
+echo cd /d "%REPO_DIR%"
+echo echo Starting SCLS Dashboard on http://localhost:8091
+echo start http://localhost:8091
+echo python tools\dashboard.py --port 8091
+) > "%DESKTOP%\SCLS Dashboard.bat"
+
+echo Created: %DESKTOP%\SCLS Dashboard.bat
+
+REM Session shortcut
 (
 echo @echo off
 echo cd /d "%REPO_DIR%"
@@ -89,9 +100,27 @@ echo echo.
 echo cmd /k
 ) > "%DESKTOP%\SCLS Session.bat"
 
-echo Desktop shortcut created: %DESKTOP%\SCLS Session.bat
+echo Created: %DESKTOP%\SCLS Session.bat
 
-REM Step 5: Confirm
+REM Step 5: Create instructions file on desktop
+(
+echo SCLS - Scratchpad Continual Learning System
+echo.
+echo DASHBOARD:  Double-click "SCLS Dashboard.bat" on your desktop.
+echo             Opens http://localhost:8091 in your browser.
+echo.
+echo SESSION:    Double-click "SCLS Session.bat" for pre-flight terminal.
+echo.
+echo REPO:       %REPO_DIR%
+echo BRANCH:     claude/init-scls-uOi0s
+echo.
+echo The dashboard shows: sessions, mistakes, decisions, guards, and raw files.
+echo Claude Code auto-loads SCLS memory at session start via the SessionStart hook.
+) > "%DESKTOP%\SCLS_README.txt"
+
+echo Created: %DESKTOP%\SCLS_README.txt
+
+REM Step 6: Confirm
 echo.
 echo ============================================================
 echo  Setup complete.
@@ -99,9 +128,15 @@ echo.
 echo  Repo:       %REPO_DIR%
 echo  Branch:     claude/init-scls-uOi0s
 echo  ProjectHub: Registration attempted
-echo  Hook:       post-merge installed
-echo  Desktop:    SCLS Session.bat created
+echo  Hook:       post-merge hook installed
+echo  Desktop:    SCLS Dashboard.bat
+echo              SCLS Session.bat
+echo              SCLS_README.txt
 echo.
-echo  Next: Open ProjectHub and click Scan if SCLS is not visible.
+echo  Launch dashboard now? Opening browser...
 echo ============================================================
-pause
+
+REM Auto-launch dashboard
+cd /d "%REPO_DIR%"
+start http://localhost:8091
+python tools\dashboard.py --port 8091
